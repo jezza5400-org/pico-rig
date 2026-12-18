@@ -15,6 +15,7 @@ uint32_t usb_audio_in_sample_rate();
 uint32_t usb_audio_out_sample_rate();
 
 uint16_t usb_audio_read(void* buffer, uint16_t buffer_size);
+uint32_t usb_audio_out_bytes_read();
 
 uint16_t usb_audio_write(const void* buffer, uint16_t buffer_size);
 

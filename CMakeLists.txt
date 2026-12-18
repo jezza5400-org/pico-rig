@@ -31,6 +31,7 @@ set(PICO_TINYUSB_PATH ${CMAKE_CURRENT_LIST_DIR}/libs/tinyusb CACHE PATH "Path to
 
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
+include(pico_extras_import.cmake)
 
 project(pico-rig C CXX ASM)
 
@@ -51,6 +52,7 @@ target_compile_definitions(pico-rig PRIVATE
 	CFG_TUD_ENABLED=1
 	CFG_TUD_CDC=1
 	CFG_TUD_AUDIO=1
+	PICO_AUDIO_I2S_MONO_INPUT=1
 )
 
 pico_set_program_name(pico-rig "pico-rig")
@@ -64,6 +66,7 @@ pico_enable_stdio_usb(pico-rig 0)
 target_link_libraries(pico-rig
 	pico_stdlib
 	pico_cyw43_arch_none
+	pico_audio_i2s
 	hardware_psram
 	hardware_pwm
 	hardware_adc

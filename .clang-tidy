@@ -3,7 +3,12 @@ Checks: >
   performance-*,
   readability-*,
   modernize-*,
-  -modernize-use-trailing-return-type
+  -modernize-use-trailing-return-type,
+  -modernize-use-auto,
+  -readability-magic-numbers,
+
+CheckOptions:
+  readability-braces-around-statements.ShortStatementLines: 1
 
 WarningsAsErrors: ''
 

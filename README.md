@@ -20,6 +20,12 @@ Unlike legacy multi-cable setups, this design exploits the processing power and 
 * **Simultaneous Operations:** The Pico 2 firmware presents a standard USB CDC ACM serial profile to the operating system.
 * **CHIRP Pass-Through:** While the RTS line is reserved exclusively for Direwolf's fast PTT switching, the underlying hardware RX/TX data lines remain unconstrained. This allows you to pass radio programming data natively down the exact same cable interface using software like **CHIRP** without having to physically reconfigure hardware jumpers or disconnect the unit.
 
+## USB Audio to DAC
+
+The Pico enumerates as a 48 kHz, mono USB audio playback device. Audio sent from the connected host is duplicated to both channels of an I2S DAC: GPIO 21 carries data, GPIO 19 carries bit clock, and GPIO 20 carries word select (LRCLK). Connect the DAC's I2S inputs and ground to those pins and provide the DAC with its required power.
+
+To confirm playback data is reaching the firmware, inspect `audio_out_bytes_read_snapshot` in a debugger while audio is playing; it mirrors the cumulative byte count and should increase during playback.
+
 ## Development & Build Configuration
 
 The development workspace for this repository relies on a modern embedded environment configured for the RP2350/RP2354 series with the following toolchain parameters:

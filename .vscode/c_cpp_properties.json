@@ -11,8 +11,7 @@
                 "${userHome}/.pico-sdk/sdk/2.3.1/src/common/pico_base_headers/include/pico.h"
             ],
             "defines": [],
-            "compilerPath": "${userHome}/.pico-sdk/toolchain/15_2_Rel1/bin/arm-none-eabi-gcc",
-            "configurationProvider": "ms-vscode.cmake-tools",
+            "compilerPath": "${userHome}/.pico-sdk/toolchain/15_2_Rel1/bin/arm-none-eabi-g++",
             "compileCommands": "${workspaceFolder}/build/compile_commands.json",
             "cStandard": "c23",
             "cppStandard": "c++26",
