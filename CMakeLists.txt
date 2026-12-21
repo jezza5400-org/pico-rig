@@ -1,6 +1,6 @@
 # Generated Cmake Pico project file
 
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.21)
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 26)
@@ -72,6 +72,13 @@ target_link_libraries(pico-rig
 	hardware_adc
 	tinyusb_device
 	tinyusb_additions
+)
+
+target_compile_options(pico-rig PRIVATE
+	-Wall
+	-Wextra
+	# -Werror
+	-fdiagnostics-color=always
 )
 
 # Add the standard include files to the build

@@ -139,8 +139,7 @@ extern "C" uint16_t const* tud_descriptor_string_cb(uint8_t index, uint16_t lang
 		std::memcpy(desc_str.data(), string_desc_arr[0], 2);
 		chr_count = 1;
 	} else {
-		if (index >= string_desc_arr.size())
-			return nullptr;
+		if (index >= string_desc_arr.size()) return nullptr;
 		char const* str = string_desc_arr[index];
 		chr_count = static_cast<uint8_t>(std::min<std::size_t>(std::strlen(str), 63));
 		for (uint8_t i = 0; i < chr_count; ++i) {

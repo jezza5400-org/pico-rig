@@ -1,5 +1,5 @@
 #include "psram_allocator.h"
-#include <stdint.h>
+#include <cstdint>
 
 static uintptr_t psram_heap_current = 0x11000000;
 const uintptr_t PSRAM_HEAP_END = 0x11000000 + (8 * 1024 * 1024);

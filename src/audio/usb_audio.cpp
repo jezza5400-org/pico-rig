@@ -76,17 +76,13 @@ bool tud_audio_get_req_entity_cb(uint8_t rhport, tusb_control_request_t const* r
 	uint8_t const control = static_cast<uint8_t>(request->wValue >> 8);
 	uint8_t const channel = static_cast<uint8_t>(request->wValue & 0xff);
 
-	if (channel != 0)
-		return false;
+	if (channel != 0) return false;
 
 	if (control == AUDIO10_FU_CTRL_MUTE) {
 		uint8_t value = 0;
-		if (entity_id == AUDIO_ENTITY_MIC_FEATURE)
-			value = audio_in_mute ? 1 : 0;
-		else if (entity_id == AUDIO_ENTITY_SPK_FEATURE)
-			value = audio_out_mute ? 1 : 0;
-		else
-			return false;
+		if (entity_id == AUDIO_ENTITY_MIC_FEATURE) value = audio_in_mute ? 1 : 0;
+		else if (entity_id == AUDIO_ENTITY_SPK_FEATURE) value = audio_out_mute ? 1 : 0;
+		else return false;
 		audio_control_response[0] = value;
 		return tud_control_xfer(rhport, request, audio_control_response.data(), sizeof(value));
 	}
@@ -95,12 +91,9 @@ bool tud_audio_get_req_entity_cb(uint8_t rhport, tusb_control_request_t const* r
 		int16_t value = 0;
 		switch (request->bRequest) {
 		case AUDIO10_CS_REQ_GET_CUR:
-			if (entity_id == AUDIO_ENTITY_MIC_FEATURE)
-				value = audio_in_volume;
-			else if (entity_id == AUDIO_ENTITY_SPK_FEATURE)
-				value = audio_out_volume;
-			else
-				return false;
+			if (entity_id == AUDIO_ENTITY_MIC_FEATURE) value = audio_in_volume;
+			else if (entity_id == AUDIO_ENTITY_SPK_FEATURE) value = audio_out_volume;
+			else return false;
 			break;
 		case AUDIO10_CS_REQ_GET_MIN:
 			value = AUDIO_VOLUME_MIN;
@@ -123,19 +116,18 @@ bool tud_audio_get_req_entity_cb(uint8_t rhport, tusb_control_request_t const* r
 	return false;
 }
 
-bool tud_audio_set_req_entity_cb(uint8_t rhport, tusb_control_request_t const* request, uint8_t* buffer) {
-	(void)rhport;
-	uint8_t const entity_id = static_cast<uint8_t>(request->wIndex >> 8);
-	uint8_t const control = static_cast<uint8_t>(request->wValue >> 8);
-	uint8_t const channel = static_cast<uint8_t>(request->wValue & 0xff);
+bool tud_audio_set_req_entity_cb([[maybe_unused]] uint8_t rhport, tusb_control_request_t const* p_request, uint8_t* pBuff) {
+	uint8_t const entity_id = static_cast<uint8_t>(p_request->wIndex >> 8);
+	uint8_t const control = static_cast<uint8_t>(p_request->wValue >> 8);
+	uint8_t const channel = static_cast<uint8_t>(p_request->wValue & 0xff);
 
-	if (channel != 0 || request->bRequest != AUDIO10_CS_REQ_SET_CUR)
+	if (channel != 0 || p_request->bRequest != AUDIO10_CS_REQ_SET_CUR)
 		return false;
 
 	if (control == AUDIO10_FU_CTRL_MUTE) {
-		if (request->wLength != 1)
+		if (p_request->wLength != 1)
 			return false;
-		bool const mute = buffer[0] != 0;
+		bool const mute = pBuff[0] != 0;
 		if (entity_id == AUDIO_ENTITY_MIC_FEATURE)
 			audio_in_mute = mute;
 		else if (entity_id == AUDIO_ENTITY_SPK_FEATURE)
@@ -146,9 +138,9 @@ bool tud_audio_set_req_entity_cb(uint8_t rhport, tusb_control_request_t const* r
 	}
 
 	if (control == AUDIO10_FU_CTRL_VOLUME) {
-		if (request->wLength != 2)
+		if (p_request->wLength != 2)
 			return false;
-		int16_t vol = static_cast<int16_t>(static_cast<uint16_t>(buffer[0]) | (static_cast<uint16_t>(buffer[1]) << 8));
+		int16_t vol = static_cast<int16_t>(static_cast<uint16_t>(pBuff[0]) | (static_cast<uint16_t>(pBuff[1]) << 8));
 		vol = std::clamp(vol, AUDIO_VOLUME_MIN, AUDIO_VOLUME_MAX);
 		if (entity_id == AUDIO_ENTITY_MIC_FEATURE)
 			audio_in_volume = vol;
@@ -181,18 +173,17 @@ bool tud_audio_get_req_ep_cb(uint8_t rhport, tusb_control_request_t const* reque
 	return tud_control_xfer(rhport, request, audio_control_response.data(), 3);
 }
 
-bool tud_audio_set_req_ep_cb(uint8_t rhport, tusb_control_request_t const* request, uint8_t* buffer) {
-	(void)rhport;
-	if (static_cast<uint8_t>(request->wValue >> 8) != 0x01)
+bool tud_audio_set_req_ep_cb([[maybe_unused]] uint8_t rhport, tusb_control_request_t const* p_request, uint8_t* pBuff) {
+	if (static_cast<uint8_t>(p_request->wValue >> 8) != 0x01)
 		return false;
-	if (request->bRequest != AUDIO10_CS_REQ_SET_CUR || request->wLength != 3)
+	if (p_request->bRequest != AUDIO10_CS_REQ_SET_CUR || p_request->wLength != 3)
 		return false;
 
-	uint32_t const rate = static_cast<uint32_t>(buffer[0]) | (static_cast<uint32_t>(buffer[1]) << 8) | (static_cast<uint32_t>(buffer[2]) << 16);
+	uint32_t const rate = static_cast<uint32_t>(pBuff[0]) | (static_cast<uint32_t>(pBuff[1]) << 8) | (static_cast<uint32_t>(pBuff[2]) << 16);
 	if (rate != AUDIO_SAMPLE_RATE)
 		return false;
 
-	uint8_t const ep = static_cast<uint8_t>(request->wIndex & 0xff);
+	uint8_t const ep = static_cast<uint8_t>(p_request->wIndex & 0xff);
 	if (ep == AUDIO_EP_OUT)
 		audio_out_rate = rate;
 	else if (ep == AUDIO_EP_IN)
@@ -202,8 +193,7 @@ bool tud_audio_set_req_ep_cb(uint8_t rhport, tusb_control_request_t const* reque
 	return true;
 }
 
-bool tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const* request) {
-	(void)rhport;
+bool tud_audio_set_itf_cb([[maybe_unused]] uint8_t rhport, tusb_control_request_t const* request) {
 	uint8_t const itf = static_cast<uint8_t>(request->wIndex & 0xff);
 	uint8_t const alt = static_cast<uint8_t>(request->wValue & 0xff);
 

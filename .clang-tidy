@@ -6,6 +6,9 @@ Checks: >
   -modernize-use-trailing-return-type,
   -modernize-use-auto,
   -readability-magic-numbers,
+  -readability-implicit-bool-conversion,
+  -readability-braces-around-statements,
+  -readability-identifier-length,
 
 CheckOptions:
   readability-braces-around-statements.ShortStatementLines: 1
