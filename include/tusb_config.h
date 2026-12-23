@@ -14,28 +14,29 @@
 
 #define CFG_TUD_VENDOR 0
 
-// --- UAC1 Audio Configuration (48 kHz, mono, 16-bit, synchronous, no FB) ---
+// --- UAC1 Audio Configuration (48 kHz, stereo, 16-bit) ---
 #define CFG_TUD_AUDIO_FUNC_ONLY_AUDIO_DESC 1
 
 #define CFG_TUD_AUDIO_FUNC_1_DESC_FORMAT_TYPE_I_FORMAT_TYPE AUDIO_FORMAT_TYPE_I_PCM
 #define CFG_TUD_AUDIO_FUNC_1_DESC_FORMAT_TYPE_I_BIT_RESOLUTION 16
 #define CFG_TUD_AUDIO_FUNC_1_DESC_FORMAT_TYPE_I_SUB_SLOT_SIZE 2
-#define CFG_TUD_AUDIO_FUNC_1_CHANNEL_COUNT 1
+#define CFG_TUD_AUDIO_FUNC_1_CHANNEL_COUNT 2
 
-#define CFG_TUD_AUDIO_ENABLE_EP_IN 1  // RX audio (Pico -> Host)
-#define CFG_TUD_AUDIO_ENABLE_EP_OUT 1 // TX audio (Host -> Pico)
-#define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP 0
+#define CFG_TUD_AUDIO_ENABLE_EP_IN 1  // Capture audio (Pico -> Host)
+#define CFG_TUD_AUDIO_ENABLE_EP_OUT 1 // Playback audio (Host -> Pico)
+#define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP 1
+#define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL 1
 
 #define CFG_TUD_AUDIO_FUNC_1_SAMPLE_RATE 48000
 
 #define CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX 2
-#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX 1
+#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX 2
 #define CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_RX 2
-#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX 1
+#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_RX 2
 
-// Sized with headroom for future 32-bit mono (192 bytes/ms) while running 16-bit (96 bytes/ms).
-#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX 256
-#define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SZ_MAX 256
+// 49 frames/ms maximum in either direction, with stereo 16-bit samples.
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX 196
+#define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SZ_MAX 196
 
 #define CFG_TUD_AUDIO_FUNC_1_EP_OUT_SW_BUF_SZ 1024
 #define CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ 1024

@@ -20,11 +20,15 @@ Unlike legacy multi-cable setups, this design exploits the processing power and 
 * **Simultaneous Operations:** The Pico 2 firmware presents a standard USB CDC ACM serial profile to the operating system.
 * **CHIRP Pass-Through:** While the RTS line is reserved exclusively for Direwolf's fast PTT switching, the underlying hardware RX/TX data lines remain unconstrained. This allows you to pass radio programming data natively down the exact same cable interface using software like **CHIRP** without having to physically reconfigure hardware jumpers or disconnect the unit.
 
-## USB Audio to DAC
+## Full-Duplex USB Audio
 
-The Pico enumerates as a 48 kHz, mono USB audio playback device. Audio sent from the connected host is duplicated to both channels of an I2S DAC: GPIO 21 carries data, GPIO 19 carries bit clock, and GPIO 20 carries word select (LRCLK). Connect the DAC's I2S inputs and ground to those pins and provide the DAC with its required power.
+The Pico enumerates as a 48 kHz, stereo USB audio device in both directions. Host playback is sent as left/right I2S samples to the PCM5102A using GPIO 21 (DIN), GPIO 19 (BCK), and GPIO 20 (LRCK). PCM1808 stereo capture uses GPIO 10 (SCKI), GPIO 11 (BCK), GPIO 12 (LRCK), and GPIO 13 (DOUT); configure the PCM1808 for slave-mode I2S and connect both LIN and RIN for stereo capture.
 
-To confirm playback data is reaching the firmware, inspect `audio_out_bytes_read_snapshot` in a debugger while audio is playing; it mirrors the cumulative byte count and should increase during playback.
+At 48 kHz, the PCM1808 clocks are SCKI = 12.288 MHz (256 fS), BCK = 3.072 MHz (64 fS), and LRCK = 48 kHz. The RP2350 system clock is set to 153.6 MHz; PIO generates SCKI and the BCK/LRCK pair, and DMA moves the captured serial samples into memory. The capture PIO state machine side-sets BCK and LRCK while sampling DOUT; SCKI uses a second state machine.
+
+Playback uses a UAC1 asynchronous OUT endpoint with an explicit feedback endpoint, so the host follows the DAC's local sample clock. Capture is an asynchronous IN source; TinyUSB varies IN packet sizes using its FIFO flow control, so it tracks the PCM1808 sample stream without a second feedback endpoint.
+
+To confirm playback data is reaching the firmware, inspect `audio_out_bytes_read_snapshot` in a debugger while audio is playing; it mirrors the cumulative byte count and should increase.
 
 ## Development & Build Configuration
 
