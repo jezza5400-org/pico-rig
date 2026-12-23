@@ -17,21 +17,13 @@
 #define ITF_NUM_AUDIO_STREAMING_IN 4
 #endif
 
-static constexpr uint8_t AUDIO_ENTITY_MIC_INPUT = 1;
 static constexpr uint8_t AUDIO_ENTITY_MIC_FEATURE = 2;
-static constexpr uint8_t AUDIO_ENTITY_MIC_OUTPUT = 3;
-
-static constexpr uint8_t AUDIO_ENTITY_SPK_INPUT = 4;
 static constexpr uint8_t AUDIO_ENTITY_SPK_FEATURE = 5;
-static constexpr uint8_t AUDIO_ENTITY_SPK_OUTPUT = 6;
 
 static constexpr uint8_t AUDIO_EP_OUT = 0x03;
 static constexpr uint8_t AUDIO_EP_IN = 0x83;
 
 static constexpr uint32_t AUDIO_SAMPLE_RATE = 48000;
-static constexpr uint8_t AUDIO_CHANNELS = 1;
-static constexpr uint8_t AUDIO_BITS = 16;
-static constexpr uint16_t AUDIO_BYTES_PER_FRAME = (AUDIO_SAMPLE_RATE / 1000) * AUDIO_CHANNELS * (AUDIO_BITS / 8);
 
 static constexpr int16_t AUDIO_VOLUME_MIN = -15360; // -60 dB
 static constexpr int16_t AUDIO_VOLUME_MAX = 0;      //   0 dB
@@ -43,8 +35,6 @@ static bool audio_in_mute = false;
 static bool audio_out_mute = false;
 static int16_t audio_in_volume = 0;
 static int16_t audio_out_volume = 0;
-static uint32_t audio_in_rate = AUDIO_SAMPLE_RATE;
-static uint32_t audio_out_rate = AUDIO_SAMPLE_RATE;
 static uint32_t audio_out_bytes_read = 0;
 
 static std::array<uint8_t, 3> audio_control_response{};
@@ -61,16 +51,6 @@ bool usb_audio_in_muted() {
 bool usb_audio_out_muted() {
 	return audio_out_mute;
 }
-int16_t usb_audio_in_volume() {
-	return audio_in_volume;
-}
-int16_t usb_audio_out_volume() {
-	return audio_out_volume;
-}
-uint16_t usb_audio_bytes_per_frame() {
-	return AUDIO_BYTES_PER_FRAME;
-}
-
 bool tud_audio_get_req_entity_cb(uint8_t rhport, tusb_control_request_t const* request) {
 	uint8_t const entity_id = static_cast<uint8_t>(request->wIndex >> 8);
 	uint8_t const control = static_cast<uint8_t>(request->wValue >> 8);
@@ -161,9 +141,9 @@ bool tud_audio_get_req_ep_cb(uint8_t rhport, tusb_control_request_t const* reque
 
 	uint32_t rate = 0;
 	if (ep == AUDIO_EP_OUT)
-		rate = audio_out_rate;
+		rate = AUDIO_SAMPLE_RATE;
 	else if (ep == AUDIO_EP_IN)
-		rate = audio_in_rate;
+		rate = AUDIO_SAMPLE_RATE;
 	else
 		return false;
 
@@ -185,12 +165,11 @@ bool tud_audio_set_req_ep_cb([[maybe_unused]] uint8_t rhport, tusb_control_reque
 
 	uint8_t const ep = static_cast<uint8_t>(p_request->wIndex & 0xff);
 	if (ep == AUDIO_EP_OUT)
-		audio_out_rate = rate;
+		return true;
 	else if (ep == AUDIO_EP_IN)
-		audio_in_rate = rate;
+		return true;
 	else
 		return false;
-	return true;
 }
 
 bool tud_audio_set_itf_cb([[maybe_unused]] uint8_t rhport, tusb_control_request_t const* request) {
@@ -206,6 +185,12 @@ bool tud_audio_set_itf_cb([[maybe_unused]] uint8_t rhport, tusb_control_request_
 		return true;
 	}
 	return false;
+}
+
+void tud_audio_feedback_params_cb(uint8_t func_id, [[maybe_unused]] uint8_t alt_itf, audio_feedback_params_t* feedback_param) {
+	feedback_param->method = AUDIO_FEEDBACK_METHOD_FIFO_COUNT;
+	feedback_param->sample_freq = AUDIO_SAMPLE_RATE;
+	tud_audio_n_fb_set(func_id, (AUDIO_SAMPLE_RATE << 16) / 1000);
 }
 
 uint16_t usb_audio_read(void* buffer, uint16_t buffer_size) {

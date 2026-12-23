@@ -1,0 +1,53 @@
+.program pcm1808_mclk
+.side_set 1
+
+.wrap_target
+	nop side 0
+	nop side 1
+.wrap
+
+.program pcm1808_rx
+.side_set 2
+
+; Each 32-BCK slot includes the I2S one-bit delay and trailing padding.
+.wrap_target
+left_channel:
+	in pins, 1 side 0b01
+	jmp x-- left_channel side 0b00
+	in pins, 1 side 0b01
+	set x, 30 side 0b10
+
+right_channel:
+	in pins, 1 side 0b11
+	jmp x-- right_channel side 0b10
+	in pins, 1 side 0b11
+	set x, 30 side 0b00
+.wrap
+
+% c-sdk {
+void pcm1808_mclk_program_init(PIO pio, uint sm, uint offset, uint pin, float div) {
+	pio_sm_config c = pcm1808_mclk_program_get_default_config(offset);
+	pio_gpio_init(pio, pin);
+	sm_config_set_sideset_pins(&c, pin);
+	sm_config_set_clkdiv(&c, div);
+	pio_sm_init(pio, sm, offset, &c);
+	pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+}
+
+void pcm1808_rx_program_init( PIO pio, uint sm, uint offset, uint bck_pin, uint lrck_pin, uint data_pin, float div) {
+	hard_assert(lrck_pin == bck_pin + 1);
+	pio_sm_config c = pcm1808_rx_program_get_default_config(offset);
+	pio_gpio_init(pio, bck_pin);
+	pio_gpio_init(pio, lrck_pin);
+	pio_gpio_init(pio, data_pin);
+	sm_config_set_sideset_pins(&c, bck_pin);
+	sm_config_set_in_pins(&c, data_pin);
+	sm_config_set_in_shift(&c, false, true, 32);
+	sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+	sm_config_set_clkdiv(&c, div);
+	pio_sm_init(pio, sm, offset, &c);
+	pio_sm_set_consecutive_pindirs(pio, sm, bck_pin, lrck_pin - bck_pin + 1, true);
+	pio_sm_set_consecutive_pindirs(pio, sm, data_pin, 1, false);
+	pio_sm_exec(pio, sm, pio_encode_set(pio_x, 30));
+}
+%}
