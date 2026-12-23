@@ -1,4 +1,4 @@
 #pragma once
-#include <stddef.h>
+#include <cstddef>
 
 void* psram_malloc(size_t size);

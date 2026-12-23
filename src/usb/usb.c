@@ -2,8 +2,7 @@
 #include "tusb.h"
 
 void write_usb(const uint8_t* data, size_t len) {
-	if (!tud_cdc_connected())
-		return;
+	if (!tud_cdc_connected()) return;
 
 	size_t written = 0;
 	while (written < len) {
@@ -14,8 +13,7 @@ void write_usb(const uint8_t* data, size_t len) {
 		}
 
 		size_t chunk = len - written;
-		if (chunk > available)
-			chunk = available;
+		if (chunk > available) chunk = available;
 
 		written += tud_cdc_write(data + written, chunk);
 		tud_cdc_write_flush();
